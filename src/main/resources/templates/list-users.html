@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Directory</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body>
+<div class="page-header  text-bg-dark">
+    <div class="row" >
+        <div class="col-md-6 align-self-center ps-4">
+            <span th:text="${#ctx.session.user.email}"/>
+            <span>with roles</span>
+            <span th:each="role,iterStat : ${#ctx.session.user.roles}"
+                  th:text="${#strings.replace(role, 'ROLE_', '')} + ${!iterStat.last ? ', ' : ''}"></span>
+        </div>
+        <div class="text-end col-md-6">
+            <form action="#" th:action="@{/logout}" method="POST">
+
+                <input type="submit" class="btn btn-link link-secondary link-underline link-underline-opacity-0" value="Logout"/>
+
+            </form>
+        </div>
+    </div>
+</div>
+<div class="row pt-3">
+        <div class="col-md-2">
+            <nav class="nav nav-pills flex-column">
+                <a class="nav-link active" aria-current="page" href="#">Admin</a>
+                <a class="nav-link" href="#" th:href="@{/user}">User</a>
+            </nav>
+        </div>
+        <div class="col-md-8">
+            <h3>User Directory</h3>
+            <hr>
+            <!-- Add a button -->
+            <a th:href="@{/admin/showForm}"
+               class="btn btn-primary btn-sm mb-3">
+                Add User
+            </a>
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                <tr>
+                    <th>Username</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Email</th>
+                    <th>Update/Delete</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tempUser : ${users}">
+                    <td th:text="${tempUser.username}" />
+                    <td th:text="${tempUser.firstName}" />
+                    <td th:text="${tempUser.lastName}" />
+                    <td th:text="${tempUser.email}" />
+                    <td>
+                        <a th:href="@{/admin/showFormForUpdate(userId=${tempUser.id})}"
+                           class="btn btn-info btn-sm">
+                            Update
+                        </a>
+                        <a th:href="@{/admin/delete(userId=${tempUser.id})}"
+                           class="btn btn-danger btn-sm"
+                           onclick="if (!(confirm('Are you sure you want to delete this user?'))) return false">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+<hr>
+</body>
+</html>
