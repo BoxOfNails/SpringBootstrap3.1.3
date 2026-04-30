@@ -29,30 +29,33 @@ public class AdminController {
     public String listUsers(Model theModel) {
         //get the users from the db
         List<User> theUsers = userService.findAllUsers();
+        User theUser = new User();
+        theModel.addAttribute("user", theUser);
         //add to the spring model
         theModel.addAttribute("users", theUsers);
 
         return "list-users";
     }
-    @GetMapping("/showForm")
-    public String showForm(Model theModel) {
-        User theUser = new User();
-        theModel.addAttribute("user", theUser);
-        return "user-form";
-    }
+//    @GetMapping("/showForm") not used
+//    public String showForm(Model theModel) {
+//        User theUser = new User();
+//        theModel.addAttribute("user", theUser);
+//        return "user-form";
+//    }
     @PostMapping("/save")
     public String saveUser(@ModelAttribute("user") User theUser) {
         userService.save(theUser);
         return "redirect:/admin/list";
     }
-    @GetMapping("/showFormForUpdate")
-    public String showFormForUpdate(@RequestParam("userId") int theId, Model theModel) {
-        User theUser = userService.findById(theId);
-        //set user as model attribute to pre-populate the form
-        theModel.addAttribute("user", theUser);
-        //send over to the form
-        return "user-form";
-    }
+//    @GetMapping("/showFormForUpdate") not used
+//    public String showFormForUpdate(@RequestParam("userId") int theId, Model theModel) {
+//        User theUser = userService.findById(theId);
+//        //set user as model attribute to pre-populate the form
+//        theModel.addAttribute("user", theUser);
+//        //send over to the form
+//        return "user-form";
+//    }
+
     @GetMapping("/delete")
     public String delete(@RequestParam("userId") int theId) {
         userService.deleteById(theId);
