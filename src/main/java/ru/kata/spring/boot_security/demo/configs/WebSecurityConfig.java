@@ -42,8 +42,6 @@ public class WebSecurityConfig {
                 )
                 .logout(logout -> logout.permitAll()
                 );
-        http.headers(headers -> headers
-                .frameOptions(frameOptions -> frameOptions.sameOrigin()));
         return http.build();
     }
 
