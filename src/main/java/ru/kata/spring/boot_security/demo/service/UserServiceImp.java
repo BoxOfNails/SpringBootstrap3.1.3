@@ -56,13 +56,10 @@ public class UserServiceImp implements UserService {
     @Override
     public void save(User user) {
         user.setEnabled(true);
-        if (user.getFormRole().equals("admin")) {
-            user.setRoles(Stream.of(roleService.findRoleByName("ROLE_USER"), roleService.findRoleByName("ROLE_ADMIN")).collect(Collectors.toSet()));
-        } else {
-            user.setRoles(Stream.of(roleService.findRoleByName("ROLE_USER")).collect(Collectors.toSet()));
-        }
+
         user.setPassword(passwordEncoder.encode(user.getFormPassword()));
 
+        user.setRoles(roleService.findByIds(user.getRoleIds()));
         userDao.save(user);
     }
 

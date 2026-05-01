@@ -7,7 +7,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.ModelAndView;
+import ru.kata.spring.boot_security.demo.entity.Role;
 import ru.kata.spring.boot_security.demo.entity.User;
+import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
 import java.util.List;
@@ -20,46 +23,43 @@ public class AdminController {
 
 
     private final UserService userService;
+    private final RoleService roleService;
     private Logger logger = Logger.getLogger(getClass().getName());
-    public AdminController(UserService theUserService) {
+    public AdminController(UserService theUserService, RoleService theRoleService) {
         userService = theUserService;
+        roleService = theRoleService;
     }
 
     @GetMapping("/list")
-    public String listUsers(Model theModel) {
-        //get the users from the db
+    public ModelAndView listUsers(Model theModel) {
+        ModelAndView mav = new ModelAndView("list-users");
+
+        //get the users and roles from the db
         List<User> theUsers = userService.findAllUsers();
+        List<Role> allRoles = roleService.findAllRoles();
+
         User theUser = new User();
-        theModel.addAttribute("user", theUser);
+
         //add to the spring model
-        theModel.addAttribute("users", theUsers);
+        mav.addObject("users", theUsers);
+        mav.addObject("user", theUser);
+        mav.addObject("roles", allRoles);
 
-        return "list-users";
+
+        return mav;
     }
-//    @GetMapping("/showForm") not used
-//    public String showForm(Model theModel) {
-//        User theUser = new User();
-//        theModel.addAttribute("user", theUser);
-//        return "user-form";
-//    }
+
     @PostMapping("/save")
-    public String saveUser(@ModelAttribute("user") User theUser) {
+    public ModelAndView saveUser(@ModelAttribute("user") User theUser) {
+        ModelAndView mav = new ModelAndView("redirect:/admin/list");
         userService.save(theUser);
-        return "redirect:/admin/list";
+        return mav;
     }
-//    @GetMapping("/showFormForUpdate") not used
-//    public String showFormForUpdate(@RequestParam("userId") int theId, Model theModel) {
-//        User theUser = userService.findById(theId);
-//        //set user as model attribute to pre-populate the form
-//        theModel.addAttribute("user", theUser);
-//        //send over to the form
-//        return "user-form";
-//    }
-
     @GetMapping("/delete")
-    public String delete(@RequestParam("userId") int theId) {
+    public ModelAndView delete(@RequestParam("userId") int theId) {
+        ModelAndView mav = new ModelAndView("redirect:/admin/list");
         userService.deleteById(theId);
-        return "redirect:/admin/list";
+        return mav;
     }
 
 }

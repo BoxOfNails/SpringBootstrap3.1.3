@@ -43,7 +43,7 @@
                             <a class="nav-link active" id="home-tab" data-bs-toggle="tab" href="#home" role="tab" aria-controls="home" aria-selected="true">Home</a>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <a class="nav-link" id="profile-tab" data-bs-toggle="tab" href="#profile" role="tab" aria-controls="profile" aria-selected="false">Profile</a>
+                            <a class="nav-link" id="profile-tab" data-bs-toggle="tab" href="#profile" role="tab" aria-controls="profile" aria-selected="false">New User</a>
                         </li>
                     </ul>
                 </div>
@@ -110,9 +110,14 @@
                                                class="form-control mb-4 ">
                                         <input type="text" th:field="*{email}" placeholder="Email"
                                                class="form-control mb-4 ">
-                                        <select th:field="*{formRole}" class="form-select form-select-sm mb-4" style="width:auto;">
-                                            <option th:each="tempRole : ${#ctx.session.formRoles}" th:value="${tempRole}" th:text="${tempRole}"/>
-                                        </select>
+                                        <div th:each="role : ${roles}" class="form-check mb-4" style="width:auto;">
+                                            <input class="form-check-input role-checkbox" type="checkbox" th:field="*{roleIds}"
+                                                   th:value="${role.id}" th:id="${'role-' + role.id}" onchange="waterfallCheckbox(this)">
+                                            <label class="form-check-label" th:for="${'role-' + role.id}"
+                                                   th:text="${#strings.replace(role, 'ROLE_', '')}">
+                                                Role name
+                                            </label>
+                                        </div>
                                         <button type="submit" class="btn btn-success my-2">Save</button>
                                     </form>
                                 </div>
@@ -149,9 +154,14 @@
                     <label for="formEmail" class="col-form-label fw-bold">Email:</label>
                     <input type="text" id="formEmail" th:field="*{email}" class="form-control mb-2 w-50 to-be-disabled">
                     <label for="formRole" class="col-form-label fw-bold">Role:</label>
-                    <select id="formRole" th:field="*{formRole}" class="form-select form-select-sm mb-4" style="width:auto;">
-                        <option th:each="tempRole : ${#ctx.session.formRoles}" th:value="${tempRole}" th:text="${tempRole}"/>
-                    </select>
+                    <div id="formRole" th:each="role : ${roles}" class="form-check mb-4" style="width:auto;">
+                        <input class="form-check-input role-checkbox" type="checkbox" th:field="*{roleIds}"
+                               th:value="${role.id}" th:id="${'role-' + role.id}" onchange="waterfallCheckbox(this)">
+                        <label class="form-check-label" th:for="${'role-' + role.id}"
+                               th:text="${#strings.replace(role, 'ROLE_', '')}">
+                            Role name
+                        </label>
+                    </div>
                 </form>
             </div>
             <div class="modal-footer">
@@ -184,10 +194,11 @@ if (updateModal) {
     // Extract the elements
     const modalTitle = updateModal.querySelector('.modal-title')
     const formControl = updateModal.querySelectorAll('.to-be-disabled')
-    const formSelect = updateModal.querySelector('.form-select')
     const formUpdateButton = updateModal.querySelector('#updateButton')
     const formDeleteButton = updateModal.querySelector('#deleteButton')
     const formPasswordContainer = updateModal.querySelector('#passwordContainer')
+
+    const checkboxes = updateModal.querySelectorAll('.role-checkbox');
 
     const formId = updateModal.querySelector('#formId')
     const formUsername = updateModal.querySelector('#formUsername')
@@ -195,6 +206,7 @@ if (updateModal) {
     const formFirstName = updateModal.querySelector('#formFirstName')
     const formLastName = updateModal.querySelector('#formLastName')
     const formEmail = updateModal.querySelector('#formEmail')
+    const formRole = updateModal.querySelector('#formRole')
 
 
     // Prepopulate the form
@@ -205,12 +217,24 @@ if (updateModal) {
     formLastName.value = user.lastName
     formEmail.value = user.email
 
+    checkboxes.forEach(cb => {
+        const hasRole = user.roles.some(role => role.id.toString() === cb.value);
+        cb.checked = hasRole;
+    });
+
+    if (!Array.from(checkboxes).some(cb => cb.checked)) {
+        checkboxes[0].checked = true;
+    }
+
     // Update the modal's content based on which button was pressed.
 
     if(mode == `update`) {
         modalTitle.textContent = `Update user`
-        formSelect.disabled=false
+        formRole.disabled=false
         formControl.forEach(element => {
+            element.disabled = false;
+        });
+        checkboxes.forEach(element => {
             element.disabled = false;
         });
         formPasswordContainer.classList.remove('d-none');
@@ -220,8 +244,11 @@ if (updateModal) {
     } else {
         modalTitle.textContent = `Delete user`
         formDeleteButton.setAttribute('href', `/admin/delete?userId=${user.id}`)
-        formSelect.disabled=true
+        formRole.disabled=true
         formControl.forEach(element => {
+            element.disabled = true;
+        });
+        checkboxes.forEach(element => {
             element.disabled = true;
         });
         formPasswordContainer.classList.add('d-none');
@@ -231,6 +258,35 @@ if (updateModal) {
     }
   })
 }
+</script>
+<script>
+    function waterfallCheckbox(clickedCheckbox) {
+        const container = clickedCheckbox.closest('.modal-body') || document;
+        const checkboxes = Array.from(container.querySelectorAll('.role-checkbox'));
+        const index = checkboxes.indexOf(clickedCheckbox);
+
+        if(clickedCheckbox.checked) {
+            for(let i=0; i < index; i++) {
+                checkboxes[i].checked = true;
+            }
+        } else {
+            for (let i = index + 1; i < checkboxes.length; i++) {
+                checkboxes[i].checked = false;
+            }
+        }
+
+        const anyChecked = checkboxes.some(cb => cb.checked);
+        if(!anyChecked) {
+            checkboxes[0].checked = true;
+        }
+
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+        const checkboxes = document.querySelectorAll('.role-checkbox');
+        if (checkboxes.length > 0 && !Array.from(checkboxes).some(cb => cb.checked)) {
+            checkboxes[0].checked = true;
+        }
+    });
 </script>
 </body>
 </html>

@@ -47,10 +47,10 @@ public class User implements UserDetails {
     private String email;
 
     @Transient
-    private String formRole = "";
+    private String formPassword = "password";
 
     @Transient
-    private String formPassword = "password";
+    private Set<Integer> roleIds;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade =
             {
@@ -86,6 +86,14 @@ public class User implements UserDetails {
         this.email = email;
     }
 
+    public Set<Integer> getRoleIds() {
+        return roleIds;
+    }
+
+    public void setRoleIds(Set<Integer> roleIds) {
+        this.roleIds = roleIds;
+    }
+
     public void setId(int id) {
         this.id = id;
     }
@@ -100,14 +108,6 @@ public class User implements UserDetails {
 
     public void setFormPassword(String formPassword) {
         this.formPassword = formPassword;
-    }
-
-    public String getFormRole() {
-        return formRole;
-    }
-
-    public void setFormRole(String formRole) {
-        this.formRole = formRole;
     }
 
     public String getFirstName() {
